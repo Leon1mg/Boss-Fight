@@ -328,19 +328,33 @@
     }
 
     setInterval(async () => {
-      const container = document.getElementById('fightsContainer');
-      const codes = Array.from(container.children).map(el => el.id.replace('fight-', ''));
-      for (const code of codes) {
-        const res = await fetch('/api/boss/' + code);
-        if (!res.ok) {
-          const el = document.getElementById('fight-' + code);
-          if (el) el.remove();
-        } else {
-          loadFight(code);
+      try {
+        const meRes = await fetch('/api/me');
+        if (!meRes.ok) return;
+        const me = await meRes.json();
+        const active = new Set(me.activeFights || []);
+
+        const container = document.getElementById('fightsContainer');
+        const current = Array.from(container.children).map(el => el.id.replace('fight-', ''));
+
+        // Remove fights that no longer exist
+        for (const code of current) {
+          if (!active.has(code)) {
+            const el = document.getElementById('fight-' + code);
+            if (el) el.remove();
+          } else {
+            loadFight(code);
+          }
         }
-      }
-      if (codes.length) refreshVolume();
-      updateStartButtons();
+
+        // Load any new fights
+        for (const code of active) {
+          if (!document.getElementById('fight-' + code)) loadFight(code);
+        }
+
+        if (active.size) refreshVolume();
+        updateStartButtons();
+      } catch (e) {}
     }, 3000);
 
     function showRules() {
