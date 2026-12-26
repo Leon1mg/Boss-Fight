@@ -9,7 +9,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const HEVY_AUTH_URL = 'https://hevy.com/oauth/authorize';
-const HEVY_TOKEN_URL = 'https://hevy.com/oauth/token';
+const HEVY_TOKEN_URL = 'https://api.hevyapp.com/oauth/token';
 const HEVY_API_BASE = 'https://api.hevyapp.com/v1';
 
 app.use(express.json());
