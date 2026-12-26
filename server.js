@@ -312,5 +312,7 @@ app.get('/api/achievements', (req, res) => {
   const level = userHighestLevel.get(req.session.userId) || 1;
   res.json({ highestLevel: level });
 });
+
+app.listen(PORT, () => {
   console.log(`Boss Fight running on http://localhost:${PORT}`);
 });
