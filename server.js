@@ -20,7 +20,11 @@ app.use(session({
   secret: process.env.SESSION_SECRET || 'bossfight-secret',
   resave: false,
   saveUninitialized: false,
-  cookie: { secure: false }
+  cookie: { 
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 24 * 60 * 60 * 1000
+  }
 }));
 
 const bosses = new Map();
@@ -72,6 +76,7 @@ app.get('/callback', async (req, res) => {
     });
 
     req.session.accessToken = tokenRes.data.access_token;
+    console.log('Token received, fetching user...');
 
     const userRes = await axios.get(`${HEVY_API_BASE}/user/info`, {
       headers: { Authorization: `Bearer ${req.session.accessToken}` }
@@ -79,6 +84,7 @@ app.get('/callback', async (req, res) => {
     const user = userRes.data.data || userRes.data;
     req.session.userId = user.id;
     req.session.userName = user.name || user.username || 'Unknown';
+    console.log('User logged in:', req.session.userName);
 
     userSessions.set(user.id, {
       accessToken: req.session.accessToken,
