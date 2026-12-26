@@ -196,7 +196,10 @@ app.post('/api/boss/:code/end', (req, res) => {
   }
 
   bosses.delete(key);
-  if (userFights.has(userId)) userFights.get(userId).delete(key);
+  // Remove from all participants
+  for (const [pid] of fight.participants) {
+    if (userFights.has(pid)) userFights.get(pid).delete(key);
+  }
 
   res.json({ success: true });
 });
