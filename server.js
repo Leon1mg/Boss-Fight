@@ -20,9 +20,11 @@ app.use(session({
   secret: process.env.SESSION_SECRET || 'bossfight-secret',
   resave: false,
   saveUninitialized: false,
+  proxy: true,
   cookie: { 
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: true,
+    sameSite: 'none',
+    httpOnly: true,
     maxAge: 24 * 60 * 60 * 1000
   }
 }));
