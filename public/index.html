@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Boss Fight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding: 180px 20px 60px;
+    }
+    .container { max-width: 580px; margin: 0 auto; }
+    h1 { font-size: 3rem; font-weight: 700; text-align: center; margin-bottom: 16px; background: linear-gradient(90deg, #f97316, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { text-align: center; color: #94a3b8; margin-bottom: 48px; font-size: 1.1rem; }
+    .card { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+    body.light {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #0f172a;
+    }
+    .container { max-width: 580px; margin: 0 auto; }
+    h1 { font-size: 3rem; font-weight: 700; text-align: center; margin-bottom: 12px; background: linear-gradient(90deg, #f97316, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { text-align: center; color: #94a3b8; margin-bottom: 40px; font-size: 1.1rem; }
+    .card { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px; margin-bottom: 20px; }
+    body.light .card { background: rgba(255,255,255,0.9); border: 1px solid #e2e8f0; }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    button:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(90deg, #f97316, #ef4444); color: white; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
+    body.light .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f1f5f9;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+    body.light input { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    .boss-name { font-size: 1.8rem; font-weight: 700; text-align: center; margin-bottom: 4px; }
+    .boss-level { text-align: center; color: #94a3b8; margin-bottom: 16px; }
+    .hp-bar { height: 28px; background: #1e293b; border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
+    .hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f97316); border-radius: 14px; transition: width 0.5s ease; }
+    .hp-text { text-align: center; font-weight: 600; margin-bottom: 16px; }
+    .leader-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .leader-item:last-child { border-bottom: none; }
+    #auth, #app { display: none; }
+    #auth.show, #app.show { display: block; }
+    .menu-wrap { position: relative; text-align: right; margin-bottom: 16px; }
+    #menu { 
+      display: none; 
+      position: absolute; 
+      top: 48px; 
+      right: 0; 
+      background: #1e293b; 
+      border-radius: 12px; 
+      padding: 12px; 
+      width: 220px; 
+      z-index: 100; 
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    body.light #menu { background: #fff; border: 1px solid #e2e8f0; }
+    #menu button { margin-bottom: 8px; }
+    #menu button:last-child { margin-bottom: 0; }
+    .levelup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(90deg, #f97316, #ef4444);
+      color: white;
+      padding: 32px 48px;
+      border-radius: 16px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      z-index: 1000;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+    @keyframes fall {
+      to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+      margin-top: 16px;
+      width: auto;
+      padding: 10px 24px;
+      background: white;
+      color: #ef4444;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Boss Fight</h1>
+    <p class="subtitle">Train. Deal damage. Defeat the boss.</p>
+
+    <div id="auth" class="show">
+      <div class="card">
+        <button class="btn-primary" onclick="location.href='/auth'">Connect with Hevy</button>
+      </div>
+    </div>
+
+    <div id="app">
+      <div class="menu-wrap">
+        <button class="btn-secondary" style="width:auto; padding:8px 16px;" onclick="toggleMenu()">Menu ▾</button>
+        <div id="menu">
+          <button class="btn-primary" onclick="startFight('solo'); toggleMenu();">Start Solo</button>
+          <button class="btn-secondary" onclick="startFight('multi'); toggleMenu();">Start Multi</button>
+          <div style="margin:8px 0; border-top:1px solid #334155;"></div>
+          <input id="joinCode" placeholder="Fight code">
+          <button class="btn-secondary" onclick="joinFight(); toggleMenu();">Join Fight</button>
+          <div style="margin:8px 0; border-top:1px solid #334155;"></div>
+          <button class="btn-secondary" onclick="toggleTheme(); toggleMenu();">Theme</button>
+          <button class="btn-secondary" onclick="showRules(); toggleMenu();">How it works</button>
+          <button class="btn-secondary" onclick="logout();">Logout</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="text-align:center; margin-bottom:8px;">
+          Available Volume: <strong id="availableVolume">0</strong> kg
+        </div>
+        <div style="text-align:center; color:#94a3b8; font-size:0.9rem; margin-bottom:12px;">
+          This month's total volume
+        </div>
+        <div style="text-align:center; margin-bottom:12px;" id="trophy">
+          🏆 Highest Level: 1
+        </div>
+        <button class="btn-secondary" onclick="refreshVolume()">Refresh Volume</button>
+      </div>
+
+      <div id="startButtons" class="card">
+        <button class="btn-primary" onclick="startFight('solo')">Start Solo Fight</button>
+        <button class="btn-secondary" style="margin-top:10px;" onclick="startFight('multi')">Start Multiplayer Fight</button>
+      </div>
+
+      <div id="fightsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      const menu = document.getElementById('menu');
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function updateStartButtons() {
+      const hasFights = document.getElementById('fightsContainer').children.length > 0;
+      document.getElementById('startButtons').style.display = hasFights ? 'none' : 'block';
+    }
+
+    function showLevelUp(level) {
+      const el = document.createElement('div');
+      el.className = 'levelup';
+      el.innerHTML = `
+        Boss Defeated!<br>Level ${level}<br>
+        <button onclick="this.parentElement.remove()">Weiter</button>
+      `;
+      document.body.appendChild(el);
+
+      // Confetti
+      for (let i = 0; i < 60; i++) {
+        const c = document.createElement('div');
+        c.style.cssText = `
+          position:fixed; width:8px; height:8px; border-radius:50%;
+          background:hsl(${Math.random()*360},80%,60%);
+          left:${Math.random()*100}vw; top:-10px;
+          animation:fall ${1+Math.random()*2}s linear forwards;
+          z-index:999;
+        `;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3000);
+      }
+
+      // Sound
+      const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3');
+      audio.volume = 0.4;
+      audio.play().catch(() => {});
+    }
+
+    async function startFight(mode) {
+      const res = await fetch('/api/boss', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Could not start fight');
+      if (data.key || data.code) {
+        await loadFight(data.key || data.code);
+        updateStartButtons();
+      }
+    }
+
+    async function joinFight() {
+      const code = document.getElementById('joinCode').value.toUpperCase();
+      if (!code) return;
+      await fetch('/api/boss/' + code + '/join', { method: 'POST' });
+      await loadFight(code);
+      updateStartButtons();
+    }
+
+    async function loadFight(code) {
+      const res = await fetch('/api/boss/' + code);
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const container = document.getElementById('fightsContainer');
+      let el = document.getElementById('fight-' + code);
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'fight-' + code;
+        el.className = 'card';
+        container.appendChild(el);
+      }
+
+      const pct = (data.boss.currentHp / data.boss.maxHp) * 100;
+      let stage = 1;
+      if (pct <= 80 && pct > 60) stage = 2;
+      else if (pct <= 60 && pct > 40) stage = 3;
+      else if (pct <= 40 && pct > 20) stage = 4;
+      else if (pct <= 20) stage = 5;
+
+      el.innerHTML = `
+        <div class="boss-name">${data.boss.name}</div>
+        <div style="text-align:center; margin:12px 0;">
+          <img src="boss-${stage}.jpg" style="width:160px; height:160px; object-fit:contain; border-radius:12px;">
+        </div>
+        <div class="boss-level">Level ${data.boss.level} ${data.code ? '• Code: ' + data.code : '• Solo'}</div>
+        <div class="hp-bar"><div class="hp-fill" style="width:${pct}%"></div></div>
+        <div class="hp-text">${data.boss.currentHp.toLocaleString()} / ${data.boss.maxHp.toLocaleString()}</div>
+        <div>${data.leaderboard.map((p, i) => `
+          <div class="leader-item"><span>#${i+1} ${p.name}</span><span>${p.damage.toLocaleString()} dmg</span></div>
+        `).join('')}</div>
+        <div style="display:flex; gap:8px; margin-top:16px;">
+          <button class="btn-secondary" style="flex:1;" onclick="assignVolume('${code}')">Assign</button>
+          <button class="btn-primary" style="flex:1;" onclick="assignFull('${code}')">Full Volume</button>
+        </div>
+        ${data.code ? `<button class="btn-secondary" style="margin-top:8px;" onclick="navigator.clipboard.writeText('${data.code}'); alert('Code copied!')">Share Code</button>` : ''}
+        <button class="btn-secondary" style="margin-top:8px;" onclick="endFight('${code}')">End Fight</button>
+      `;
+    }
+
+    async function endFight(code) {
+      if (!confirm('Fight wirklich beenden?')) return;
+      const res = await fetch('/api/boss/' + code + '/end', { method: 'POST' });
+      if (!res.ok) {
+        const data = await res.json();
+        return alert(data.error || 'Could not end fight');
+      }
+      const el = document.getElementById('fight-' + code);
+      if (el) el.remove();
+      updateStartButtons();
+    }
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      location.reload();
+    }
+
+    async function refreshVolume() {
+      const res = await fetch('/api/volume');
+      const data = await res.json();
+      document.getElementById('availableVolume').textContent = (data.volume || 0).toLocaleString();
+
+      const ach = await fetch('/api/achievements');
+      if (ach.ok) {
+        const a = await ach.json();
+        document.getElementById('trophy').textContent = '🏆 Highest Level: ' + a.highestLevel;
+      }
+    }
+
+    async function assignVolume(code) {
+      const available = parseInt(document.getElementById('availableVolume').textContent.replace(/\./g, '').replace(/,/g, '')) || 0;
+      if (available <= 0) return alert('No volume available');
+
+      const amount = prompt('How much volume to assign to this fight?', available);
+      if (!amount || isNaN(amount)) return;
+
+      const res = await fetch('/api/boss/' + code + '/assign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: Number(amount) })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Not enough volume');
+      if (data.success) {
+        if (data.leveledUp) showLevelUp(data.boss.level);
+        refreshVolume();
+        loadFight(code);
+      }
+    }
+
+    async function assignFull(code) {
+      const available = parseInt(document.getElementById('availableVolume').textContent.replace(/\./g, '').replace(/,/g, '')) || 0;
+      if (available <= 0) return alert('No volume available');
+
+      const res = await fetch('/api/boss/' + code + '/assign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: available })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Not enough volume');
+      if (data.success) {
+        if (data.leveledUp) showLevelUp(data.boss.level);
+        refreshVolume();
+        loadFight(code);
+      }
+    }
+
+    setInterval(async () => {
+      const container = document.getElementById('fightsContainer');
+      const codes = Array.from(container.children).map(el => el.id.replace('fight-', ''));
+      for (const code of codes) {
+        const res = await fetch('/api/boss/' + code);
+        if (!res.ok) {
+          const el = document.getElementById('fight-' + code);
+          if (el) el.remove();
+        } else {
+          loadFight(code);
+        }
+      }
+      if (codes.length) refreshVolume();
+      updateStartButtons();
+    }, 3000);
+
+    function showRules() {
+      const el = document.createElement('div');
+      el.className = 'levelup';
+      el.style.maxWidth = '420px';
+      el.style.textAlign = 'left';
+      el.style.fontSize = '0.95rem';
+      el.style.fontWeight = '400';
+      el.innerHTML = `
+        <strong style="font-size:1.2rem;">How Boss Fight works</strong><br><br>
+        1. Connect your Hevy account.<br>
+        2. Start a Solo or Multiplayer fight.<br>
+        3. Your workouts from the current month generate volume.<br>
+        4. Assign that volume to a boss to deal damage.<br>
+        5. When a boss reaches 0 HP, a stronger one appears and leftover volume carries over.<br>
+        6. In Multiplayer, only the creator can end the fight.<br>
+        7. You can only have one active Solo fight at a time.<br><br>
+        The higher the level, the more HP the boss has. Your highest level this month is shown as a trophy.
+        <button onclick="this.parentElement.remove()" style="margin-top:16px;">Got it</button>
+      `;
+      document.body.appendChild(el);
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+    }
+
+    fetch('/api/me').then(r => {
+      if (r.ok) return r.json();
+      throw new Error('not logged in');
+    }).then(async data => {
+      if (data.loggedIn) {
+        document.getElementById('auth').classList.remove('show');
+        document.getElementById('app').classList.add('show');
+        if (data.activeFights) {
+          for (const code of data.activeFights) await loadFight(code);
+        }
+        refreshVolume();
+        updateStartButtons();
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
