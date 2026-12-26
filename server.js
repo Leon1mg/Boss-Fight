@@ -88,6 +88,7 @@ app.get('/callback', async (req, res) => {
     res.redirect('/');
   } catch (err) {
     console.error('Auth error:', err.response?.data || err.message);
+    console.error('Full error:', err.response?.status, err.response?.statusText);
     res.redirect('/?error=token_failed');
   }
 });
